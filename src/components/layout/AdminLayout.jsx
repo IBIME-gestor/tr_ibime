@@ -104,6 +104,7 @@ const groups = [
       { to: '/admin/en-vivo', label: 'Flota en vivo', icon: Radio, roles: A },
       { to: '/admin/recorridos-activos', label: 'Recorridos en curso', icon: LifeBuoy, roles: A },
       { to: '/admin/vista-operador', label: 'Vista del operador', icon: RouteIcon, roles: A },
+      { to: '/admin/lista-abordaje', label: 'Lista de abordaje (plantel)', icon: CheckSquare, roles: ['admin', 'cashier'] },
       { to: '/admin/solicitudes-operadores', label: 'Enlaces y solicitudes', icon: Link2, roles: A },
       { heading: 'Revisión', roles: A },
       { to: '/admin/listas/asistencia', label: 'Asistencia vs lista', icon: CheckSquare, roles: A },

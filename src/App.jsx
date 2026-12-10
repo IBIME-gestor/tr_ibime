@@ -39,6 +39,7 @@ import CorregirRecorridos from './pages/admin/CorregirRecorridos';
 import AlumnosQuitados from './pages/admin/AlumnosQuitados';
 import ListasConsulta from './pages/admin/ListasConsulta';
 import AlumnosCompartidos from './pages/admin/AlumnosCompartidos';
+import ListaAbordaje from './pages/admin/ListaAbordaje';
 import ListasModificar from './pages/admin/ListasModificar';
 import BancoAsignar from './pages/admin/BancoAsignar';
 import Pricing from './pages/admin/Pricing';
@@ -96,6 +97,7 @@ export default function App() {
         <Route path="en-vivo" element={<FleetLive />} />
         <Route path="recorridos-activos" element={<ActiveTrips />} />
         <Route path="vista-operador" element={<OperatorRouteView />} />
+        <Route path="lista-abordaje" element={<ListaAbordaje />} />
         <Route path="caja" element={<Cashier />} />
         <Route path="nomina" element={<Payroll />} />
         <Route path="acceso" element={<AccessControl />} />
