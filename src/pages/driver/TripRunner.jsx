@@ -442,7 +442,8 @@ export default function TripRunner() {
   const liveIdsRef = useRef([]);
   liveIdsRef.current = allTrips.map((t) => t.id);
   useEffect(() => {
-    if (!isDriver || !trip?.id || trip.status !== 'in_progress') return undefined;
+    // Transmite el operador y también la nannie cuando ella lleva el viaje (el operador no pudo entrar).
+    if (!(isDriver || nannyLed) || !trip?.id || trip.status !== 'in_progress') return undefined;
     let latest = null;
     let lastSent = null; // última posición publicada
     // Huella GPS (por dónde pasó): se anota cada 5 s si avanzó y se sube en lotes.
@@ -454,7 +455,11 @@ export default function TripRunner() {
       lastSent = loc;
       lastSentAtRef.current = Date.now();
       // En salida combinada la misma posición se publica en todas las rutas (los padres de cada una ven la unidad).
-      (liveIdsRef.current.length ? liveIdsRef.current : [trip.id]).forEach((id) => updateLiveLocation(id, loc));
+      (liveIdsRef.current.length ? liveIdsRef.current : [trip.id]).forEach((id) => {
+        const t = tripsRef.current.find((x) => x.id === id) || trip;
+        updateLiveLocation(id, loc, null, { date: t?.date, routeId: t?.routeId, shift: t?.shift })
+          .catch((err) => console.warn('updateLiveLocation:', err?.message));
+      });
     };
     const stopWatch = watchLocation((location) => {
       latest = location;
@@ -479,12 +484,12 @@ export default function TripRunner() {
       document.removeEventListener('visibilitychange', onHide);
       recorder.flush();
     };
-  }, [isDriver, trip?.id, trip?.status]);
+  }, [isDriver, nannyLed, trip?.id, trip?.status]);
 
   // Pantalla encendida mientras el recorrido está en curso: si se apaga o se
   // sale de la app, el navegador corta el GPS y el transporte "desaparece" para
   // el admin y para los padres.
-  const trackingActive = isDriver && trip?.status === 'in_progress';
+  const trackingActive = (isDriver || nannyLed) && trip?.status === 'in_progress';
   const wakeLock = useWakeLock(trackingActive);
 
   // Detecta que la página estuvo oculta (pantalla apagada o cambio de app) y

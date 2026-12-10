@@ -76,7 +76,7 @@ import { actualSequence, buildSavedOrder, timeKeyFor, locKeyFor, tsMs, withActua
 export const ARRIVAL_WAIT_SECONDS = 120;
 
 /** Cada cuánto se publica la ubicación del transporte (operador → admin y padres). */
-export const LIVE_LOCATION_INTERVAL_MS = 10000;
+export const LIVE_LOCATION_INTERVAL_MS = 15000;
 // Para ahorrar escrituras: solo se publica si el transporte se movió al menos
 // esta distancia desde la última posición publicada...
 export const LIVE_LOCATION_MIN_MOVE_M = 15;
@@ -1001,14 +1001,26 @@ export async function applyOrderToTrip(tripId, orderedStudentIds, stops) {
  * Guarda la posición actual tanto en el trip privado como en su espejo
  * público, para que la vista del padre de familia la pueda leer sin login.
  */
-export async function updateLiveLocation(tripId, location, extra = null) {
+// Última vez que ESTE dispositivo transmitió GPS continuo (para que la nannie con GPS en
+// vivo no "parpadee" a modo por-parada cada vez que marca a un alumno).
+let lastLiveStreamAt = 0;
+
+export async function updateLiveLocation(tripId, location, extra = null, meta = null) {
   if (!location) return;
+  if (!extra || extra.mode !== 'stop') lastLiveStreamAt = Date.now();
   // UNA sola escritura (antes eran dos): la ubicación vive en el espejo público,
   // que leen las familias y también el mapa de administración. Así se cuida la
   // cuota diaria de escrituras de Firestore.
   await setDoc(
     doc(db, 'publicTracking', tripId),
-    { liveLocation: { ...location, mode: 'live', ...(extra || {}), updatedAt: serverTimestamp() } },
+    {
+      // date/routeId/shift: así el admin puede ubicar el espejo aunque la ubicación llegue
+      // antes de que se sincronicen las paradas.
+      ...(meta?.date ? { date: meta.date } : {}),
+      ...(meta?.routeId ? { routeId: meta.routeId } : {}),
+      ...(meta?.shift ? { shift: meta.shift } : {}),
+      liveLocation: { ...location, mode: 'live', ...(extra || {}), updatedAt: serverTimestamp() },
+    },
     { merge: true }
   );
 }
@@ -1022,7 +1034,10 @@ export async function updateLiveLocation(tripId, location, extra = null) {
 export async function publishNannyStop(tripId, location, name, kind = 'stop') {
   if (!location || location.lat == null) return;
   try {
-    await updateLiveLocation(tripId, { lat: location.lat, lng: location.lng }, { mode: 'stop' });
+    // Si la nannie ya transmite GPS continuo, no se pisa con la ubicación por parada.
+    if (Date.now() - lastLiveStreamAt > 60000) {
+      await updateLiveLocation(tripId, { lat: location.lat, lng: location.lng }, { mode: 'stop' });
+    }
     await updateDoc(doc(db, 'trips', tripId), {
       stopTrail: arrayUnion({ lat: location.lat, lng: location.lng, at: Date.now(), name: name || '', kind }),
     });
@@ -1034,11 +1049,37 @@ export async function publishNannyStop(tripId, location, name, kind = 'stop') {
 /** Administración: ubicaciones en vivo de los recorridos de HOY → { [tripId]: liveLocation }. */
 export function subscribeTodayLiveLocations(callback) {
   const q = query(collection(db, 'publicTracking'), where('date', '==', todayString()));
-  return onSnapshot(q, (snap) => {
-    const map = {};
-    snap.docs.forEach((d) => { if (d.data().liveLocation) map[d.id] = d.data().liveLocation; });
-    callback(map);
-  });
+  return onSnapshot(
+    q,
+    (snap) => {
+      const map = {};
+      snap.docs.forEach((d) => { if (d.data().liveLocation) map[d.id] = d.data().liveLocation; });
+      callback(map);
+    },
+    (err) => console.error('No se pudieron leer las ubicaciones en vivo:', err?.message)
+  );
+}
+
+/**
+ * Administración: ubicación en vivo de CADA recorrido activo, escuchando su propio
+ * documento del espejo público (por id). A diferencia de la consulta por fecha, no
+ * depende de que el documento ya tenga el campo `date` ni de permisos de listado.
+ */
+export function subscribeLiveLocationsForTrips(tripIds, callback) {
+  const map = {};
+  const unsubs = (tripIds || []).map((id) =>
+    onSnapshot(
+      doc(db, 'publicTracking', id),
+      (snap) => {
+        const loc = snap.exists() ? snap.data().liveLocation : null;
+        if (loc) map[id] = loc; else delete map[id];
+        callback({ ...map });
+      },
+      (err) => console.warn('Ubicación en vivo no disponible:', id, err?.message)
+    )
+  );
+  if (!unsubs.length) callback({});
+  return () => unsubs.forEach((u) => u());
 }
 
 /**

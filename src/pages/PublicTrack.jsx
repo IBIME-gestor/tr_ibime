@@ -531,25 +531,35 @@ export default function PublicTrack() {
   const missingInfo = !!kid && (!tutorName || !kid.parentesco || !(kid.telefono || kid.parentContact));
 
   /* ------------------------- datos derivados ------------------------- */
-  const sortedStops = useMemo(
-    () => [...(tracking?.stops || [])].sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
-    [tracking]
-  );
+  const isResolved = (s) => !!s.resolvedAt || s.status === 'delivered';
+  // «Ya pasó»: atendida o marcada como ausente (el transporte ya no la espera).
+  const isPassed = (s) => isResolved(s) || s.status === 'absent';
+
+  // El operador no siempre sigue el orden de la lista: si atiende primero al #8, ese alumno
+  // ya pasó y los demás se RECORREN (el #2 pasa a ser el siguiente). Por eso la línea del
+  // recorrido se arma en el orden REAL: primero lo ya atendido (por hora), luego lo pendiente
+  // (por su orden). Así el transporte y «tu parada» no se quedan clavados en el número viejo.
+  const sortedStops = useMemo(() => {
+    const all = [...(tracking?.stops || [])];
+    const passed = all
+      .filter(isPassed)
+      .sort((a, b) => (tsMs(a.resolvedAt) || 0) - (tsMs(b.resolvedAt) || 0) || (a.order ?? 0) - (b.order ?? 0));
+    const pending = all.filter((s) => !isPassed(s)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    return [...passed, ...pending];
+  }, [tracking]);
+  const passedCount = sortedStops.filter(isPassed).length;
   const myIndex = sortedStops.findIndex((s) => s.matricula === student?.matricula);
   const myStop = myIndex >= 0 ? sortedStops[myIndex] : null;
   const total = sortedStops.length;
   const completed = tracking?.status === 'completed';
 
-  const isResolved = (s) => !!s.resolvedAt || s.status === 'delivered';
-  const lastDoneIdx = sortedStops.reduce((acc, s, i) => (isResolved(s) ? i : acc), -1);
+  const lastDoneIdx = passedCount - 1;
   const waitingIdx = sortedStops.findIndex(
-    (s) => s.arrivedAt && (s.status === 'pending' || s.status === 'boarded')
+    (s) => s.arrivedAt && (s.status === 'pending' || s.status === 'boarded') && !isPassed(s)
   );
 
-  // Cuántas paradas faltan antes de la de tu hijo(a).
-  const stopsBefore = myIndex >= 0
-    ? sortedStops.slice(0, myIndex).filter((s) => !isResolved(s) && s.status !== 'absent').length
-    : 0;
+  // Cuántas paradas faltan antes de la de tu hijo(a) (ya en el orden real).
+  const stopsBefore = myIndex >= 0 && !isPassed(sortedStops[myIndex]) ? Math.max(0, myIndex - passedCount) : 0;
 
   // Posición del transporte sobre la línea (0 = salida, 1 = meta).
   const busX = (() => {
@@ -568,13 +578,13 @@ export default function PublicTrack() {
     if (myStop.status === 'delivered' || myStop.status === 'absent') return null;
     if (myStop.status === 'boarded' && tracking?.shift === 'morning') return null;
 
-    const doneUpTo = sortedStops.reduce((max, s) => (isResolved(s) ? Math.max(max, s.order ?? 0) : max), -1);
-    if ((myStop.order ?? 0) <= doneUpTo) return null;
+    if (isPassed(myStop) || myIndex < passedCount) return null;
 
     const avg = tracking?.avgStopMinutes || [];
     let minutes = 0;
     let usedFallback = false;
-    for (let i = doneUpTo + 1; i <= (myStop.order ?? 0); i += 1) {
+    // Paradas que faltan hasta la de tu hijo(a), contadas en el orden real de hoy.
+    for (let i = passedCount; i <= myIndex; i += 1) {
       if (avg[i] != null) minutes += avg[i];
       else {
         minutes += FALLBACK_MINUTES_PER_STOP;
@@ -592,8 +602,12 @@ export default function PublicTrack() {
 
   const arrivalSecondsLeft = useArrivalCountdown(myStop?.arrivedAt, ARRIVAL_WAIT_SECONDS);
   const arrivalTimeUp = arrivalSecondsLeft === 0;
+  // Ida: el alumno ya «subió» (boarded) → el contador se quita. Vuelta: «boarded» solo significa que
+  // ya viene en el transporte; el contador sigue hasta que lo bajan (delivered).
   const waitingForMe =
-    arrivalSecondsLeft != null && myStop && (myStop.status === 'pending' || myStop.status === 'boarded');
+    arrivalSecondsLeft != null && !!myStop && !completed && (
+      myStop.status === 'pending' || (shift === 'afternoon' && myStop.status === 'boarded')
+    );
 
   const mapPoints = useMemo(() => {
     const pts = [];

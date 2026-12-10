@@ -96,7 +96,7 @@ export default function FleetLive() {
   }, []);
   useEffect(() => subscribeActiveTripsLive(setTrips), []);
   // La ubicación en vivo viene del espejo público (una sola escritura por posición).
-  const liveMap = useLiveLocations();
+  const liveMap = useLiveLocations(useMemo(() => trips.map((t) => t.id), [trips]));
   // Reloj para que "hace 12 s" y el estado de la señal se mantengan al día.
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 10000);

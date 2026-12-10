@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
-import { subscribeTodayLiveLocations } from '../firebase/trips';
+import { subscribeLiveLocationsForTrips, subscribeTodayLiveLocations } from '../firebase/trips';
 
 /**
- * Ubicaciones en vivo de los recorridos de hoy ({ [tripId]: liveLocation }), para las
- * pantallas de administración. Solo escucha mientras la pestaña está a la vista: si
- * está oculta, se pausa (cada actualización cuenta como una lectura de Firestore).
+ * Ubicaciones en vivo ({ [tripId]: liveLocation }) para las pantallas de administración.
+ *
+ * Si se pasan `tripIds` (los recorridos en curso), se escucha el espejo de CADA recorrido
+ * por su id: es lo más confiable (no depende de índices, del campo `date` ni de permisos
+ * de listado). Sin ids se usa la consulta de hoy.
+ *
+ * Solo escucha mientras la pestaña está a la vista: si está oculta, se pausa
+ * (cada actualización cuenta como una lectura de Firestore).
  */
-export default function useLiveLocations() {
+export default function useLiveLocations(tripIds) {
   const [map, setMap] = useState({});
   const [visible, setVisible] = useState(typeof document === 'undefined' ? true : !document.hidden);
 
@@ -16,10 +21,13 @@ export default function useLiveLocations() {
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
+  const idsKey = Array.isArray(tripIds) ? [...tripIds].sort().join(',') : null;
+
   useEffect(() => {
     if (!visible) return undefined;
-    return subscribeTodayLiveLocations(setMap);
-  }, [visible]);
+    if (idsKey === null) return subscribeTodayLiveLocations(setMap);
+    return subscribeLiveLocationsForTrips(idsKey ? idsKey.split(',') : [], setMap);
+  }, [visible, idsKey]);
 
   return map;
 }

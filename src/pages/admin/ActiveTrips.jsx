@@ -51,7 +51,7 @@ export default function ActiveTrips() {
   const [openTripId, setOpenTripId] = useState(null);
   const [showOld, setShowOld] = useState(null); // null = automático
   const [now, setNow] = useState(Date.now());
-  const liveMap = useLiveLocations(); // la ubicación en vivo ya no se guarda en el recorrido
+  const liveMap = useLiveLocations(useMemo(() => trips.map((t) => t.id), [trips])); // la ubicación en vivo vive en el espejo público
 
   async function load() {
     setLoading(true);
