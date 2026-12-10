@@ -318,7 +318,9 @@ service cloud.firestore {
       match /track/{chunkId} {
         allow read: if isAdmin();
         allow create: if isAdmin() ||
-          (isDriver() && get(/databases/$(database)/documents/trips/$(tripId)).data.driverId == myStaffId());
+          (isDriver() && get(/databases/$(database)/documents/trips/$(tripId)).data.driverId == myStaffId()) ||
+          (isNanny() && get(/databases/$(database)/documents/trips/$(tripId)).data.nannyId == myStaffId() &&
+            get(/databases/$(database)/documents/trips/$(tripId)).data.get('startedByRole', '') == 'nanny');
         allow update, delete: if isAdmin();
       }
     }
@@ -528,7 +530,8 @@ service cloud.firestore {
     match /publicTracking/{tripId} {
       // Seguimiento por ID conocido; se prohíbe listar todos los recorridos públicos.
       allow get: if true;
-      allow list: if false;
+      // Solo el admin puede listar (mapa de Flota en vivo); el público no puede enumerar.
+      allow list: if isAdmin();
       allow create, update: if isAdmin() ||
         ((isDriver() || isNanny()) &&
           exists(/databases/$(database)/documents/trips/$(tripId)) &&
