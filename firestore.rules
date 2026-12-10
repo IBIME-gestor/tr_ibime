@@ -176,6 +176,12 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+    // Lista de abordaje por plantel (supervisores en el punto de reunión): quién ya llegó.
+    match /boardingChecks/{id} {
+      allow read: if isStaff();
+      allow create, update, delete: if isAdmin() || isCashier();
+    }
+
     match /routeLists/{id} {
       allow read: if isStaff();
       allow write: if isAdmin();
