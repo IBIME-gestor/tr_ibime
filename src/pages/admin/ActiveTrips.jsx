@@ -15,6 +15,7 @@ import LoadingOverlay from '../../components/LoadingOverlay';
 import useLiveLocations, { withLive } from '../../hooks/useLiveLocations';
 import { tsMs } from '../../utils/tripOrder';
 import { dayLabel, fmtAgo, fmtShortDay, signalState, SIGNAL_META } from '../../utils/tripStatus';
+import StudentRef from '../../components/StudentRef';
 
 const STATUS_LABEL = {
   pending: 'Sin marcar',
@@ -344,6 +345,7 @@ function TripRescueCard({ trip, old, today, now, route, operatorName, isOpen, on
                     <div key={s.id} className="p-2.5 flex flex-wrap items-center justify-between gap-2">
                       <div className="min-w-0">
                         <p className="text-sm font-medium truncate">{s.name}</p>
+                        <StudentRef student={s} studentId={s.studentId || s.id} />
                         <span className={`inline-block mt-0.5 text-[11px] font-semibold rounded-full px-2 py-0.5 ${STATUS_CLS[s.status] || STATUS_CLS.pending}`}>
                           {STATUS_LABEL[s.status] || s.status}
                         </span>

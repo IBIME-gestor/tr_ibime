@@ -58,6 +58,7 @@ import {
   fmtLongDate,
 } from '../../utils/tripOrder';
 import StopCard from '../../components/StopCard';
+import StudentRef from '../../components/StudentRef';
 import LoadingOverlay from '../../components/LoadingOverlay';
 
 delete L.Icon.Default.prototype._getIconUrl;
@@ -157,6 +158,7 @@ function StopRow({ number, stop, routeLabel, onClick, action }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-medium text-navy-900 truncate">{stop.name}</span>
+        <StudentRef student={stop} studentId={stop.studentId} />
         <span className="block text-[11px] text-navy-400 truncate">
           {routeLabel ? `${routeLabel} · ` : ''}Matrícula {stop.matricula}{stop.sporadic ? ' · Esporádico' : ''}
         </span>
@@ -1355,10 +1357,8 @@ export default function TripRunner() {
                         className="w-full text-left rounded-xl border border-navy-100 px-3 py-2.5 active:scale-[0.99] transition-transform"
                       >
                         <p className="font-display font-semibold text-navy-900 truncate">{st.name}</p>
-                        <p className="text-xs text-navy-400">
-                          Matrícula {st.matricula || '—'}
-                          {st.grado ? ` · ${st.grado}` : ''}
-                        </p>
+                        <StudentRef student={st} className="block text-xs text-navy-500" />
+                        <p className="text-xs text-navy-400">Matrícula {st.matricula || '—'}</p>
                         <p className={`text-xs mt-0.5 ${sit.tone}`}>{sit.label}</p>
                       </button>
                     </li>
@@ -1372,10 +1372,8 @@ export default function TripRunner() {
             <div className="mt-3 bg-signal-yellow/20 border-2 border-signal-yellow rounded-xl p-3">
               <p className="text-sm text-navy-600">¿Es este alumno?</p>
               <p className="font-display font-semibold text-lg">{found.student.name}</p>
-              <p className="text-xs text-navy-400">
-                Matrícula {found.student.matricula || '—'}
-                {found.student.grado ? ` · ${found.student.grado}` : ''}
-              </p>
+              <StudentRef student={found.student} className="block text-xs text-navy-500" />
+              <p className="text-xs text-navy-400">Matrícula {found.student.matricula || '—'}</p>
               {found.alreadyInTrip ? (
                 <p className="text-xs text-go mt-1.5">Ya está en la lista de hoy; solo se va a marcar.</p>
               ) : (

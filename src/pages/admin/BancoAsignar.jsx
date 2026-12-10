@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { fmtDateOnly } from '../../utils/dates';
 import { normalizeText } from '../../utils/search';
 import QuickAddToList from './QuickAddToList';
+import StudentRef from '../../components/StudentRef';
 
 /**
  * Listas / Banco por asignar
@@ -223,6 +224,7 @@ export default function BancoAsignar() {
                     <tr key={r.id}>
                       <td className="pl-4 py-2">
                         <p className="font-medium text-sm text-navy-900">{r.name}</p>
+                        <StudentRef student={r} studentId={r.studentId} />
                         <p className="text-navy-400">Matrícula {r.matricula || '—'}</p>
                       </td>
                       <td>{r.routeName || routeName[r.routeId] || '—'}</td>

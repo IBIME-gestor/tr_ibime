@@ -13,6 +13,7 @@ import { Students, Schools, Routes } from '../../firebase/services';
 import { cascadeStyle } from '../../utils/cascade';
 import { weekdayName, fmtCoords, fmtTimestamp24, fmtDateOnly } from '../../utils/dates';
 import { routeColorClasses } from '../../utils/routeColor';
+import StudentRef from '../../components/StudentRef';
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -487,7 +488,7 @@ export default function StudentsPage() {
                       style={cascadeStyle(i)}
                     >
                       <td className="pl-5 font-medium text-navy-700">{s.matricula}</td>
-                      <td>{s.name}</td>
+                      <td>{s.name}<StudentRef student={s} studentId={s.id} /></td>
                       <td className="text-navy-500">{s.studentEmail || "—"}</td>
                       <td className="text-navy-500">{schoolName(s.schoolId)}</td>
                       <td>{s.nivel || "—"}</td>

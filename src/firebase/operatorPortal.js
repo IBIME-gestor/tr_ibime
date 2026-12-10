@@ -190,6 +190,8 @@ export const OperatorLinks = {
         name: s.name || '',
         nivel: s.nivel || '',
         grado: s.grado || '',
+        grupo: s.grupoEsp || s.grupo || '',
+        campus: s.campus || '',
         schoolId: s.schoolId || '',
         familiarResponsable: s.familiarResponsable || '',
         telefono: s.telefono || s.parentContact || '',

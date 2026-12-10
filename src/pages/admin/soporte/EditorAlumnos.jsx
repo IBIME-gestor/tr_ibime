@@ -5,6 +5,7 @@ import { Students, Schools, Routes } from '../../../firebase/services';
 import { listAudit, diffFields } from '../../../firebase/audit';
 import { TIPOS_SERVICIO, BILLING_MODES, PAYMENT_STATUSES } from '../Students';
 import { FIELD_LABEL } from './BitacoraCambios';
+import StudentRef from '../../../components/StudentRef';
 
 // Campos que el sistema maneja solo: no se editan a mano.
 const PROTECTED = new Set(['id', 'createdAt', 'updatedAt']);
@@ -205,7 +206,8 @@ export default function EditorAlumnos() {
                 <button type="button" onClick={() => openStudent(s.id)} className="w-full text-left px-3 py-2.5 hover:bg-navy-50 flex items-center justify-between gap-3">
                   <span className="min-w-0">
                     <span className="block text-sm font-medium text-navy-900 truncate">{s.name}</span>
-                    <span className="block text-xs text-navy-400">Matrícula {s.matricula || '—'}{s.grado ? ` · ${s.grado}` : ''}</span>
+                    <StudentRef student={s} className="block text-xs text-navy-500" />
+                    <span className="block text-xs text-navy-400">Matrícula {s.matricula || '—'}</span>
                   </span>
                   <span className="text-xs text-navy-500 shrink-0">{routes.find((r) => r.id === s.routeId)?.name || 'Sin ruta'}</span>
                 </button>

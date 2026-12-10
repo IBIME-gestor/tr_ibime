@@ -3,6 +3,7 @@ import { GraduationCap, RefreshCw, Search, ChevronLeft, ChevronRight, X } from '
 import { Students, Routes } from '../../firebase/services';
 import { tallerDatesFor, todayString } from '../../firebase/trips';
 import { syncStudentTaller } from '../../utils/tallerSync';
+import StudentRef from '../../components/StudentRef';
 
 /**
  * Talleres (salida 17:30) · solo admin
@@ -239,6 +240,7 @@ export default function Talleres() {
                     <li key={s.id}>
                       <button type="button" className="w-full text-left px-3 py-2 text-sm hover:bg-navy-50" onClick={() => pick(s)}>
                         <b>{s.name}</b> <span className="text-navy-400">({s.matricula || 'sin matrícula'})</span>
+                        <StudentRef student={s} />
                         <span className="block text-[11px] text-navy-400">{s.routeId ? `${routeById[s.routeId]?.name || 'Ruta'} · ` : ''}{serviceLabel(s)}</span>
                       </button>
                     </li>
@@ -334,7 +336,7 @@ export default function Talleres() {
                   const when = whenLabel(s);
                   return (
                     <tr key={s.id}>
-                      <td><b>{s.name}</b><br /><span className="text-[11px] text-navy-400">{s.matricula}</span></td>
+                      <td><b>{s.name}</b><StudentRef student={s} studentId={s.id} /><span className="text-[11px] text-navy-400">{s.matricula}</span></td>
                       <td>{routeById[s.routeId]?.name || '—'}<br /><span className="text-[11px] text-navy-400">{serviceLabel(s)}</span></td>
                       <td>{routeById[s.tallerRouteId]?.name || 'Ruta eliminada'}</td>
                       <td>

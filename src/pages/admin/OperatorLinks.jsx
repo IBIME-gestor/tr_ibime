@@ -18,6 +18,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Drivers, Routes, Schools, Units, Students, PricingConcepts } from '../../firebase/services';
 import { OperatorLinks, Submissions, approveSubmissions, linkUrl } from '../../firebase/operatorPortal';
 import { cascadeStyle } from '../../utils/cascade';
+import StudentRef from '../../components/StudentRef';
 
 const DAY_SHORT = { 1: 'L', 2: 'M', 3: 'X', 4: 'J', 5: 'V' };
 
@@ -64,6 +65,11 @@ export default function OperatorLinksPage() {
   useEffect(() => Drivers.subscribe(setDrivers), []);
   useEffect(() => Routes.subscribe(setRoutes), []);
   useEffect(() => Schools.subscribe(setSchools), []);
+  // Agrega el nombre del campus a cada alumno (para el buscador del operador).
+  const withCampus = (list) => {
+    const names = new Map(schools.map((x) => [x.id, x.name || '']));
+    return list.map((st) => ({ ...st, campus: names.get(st.schoolId) || '' }));
+  };
   useEffect(() => Units.subscribe(setUnits), []);
   useEffect(() => OperatorLinks.subscribe(setLinks, (e) => setLoadError(e.message || 'Sin permisos')), []);
   useEffect(() => Submissions.subscribeAll(setSubs, (e) => setLoadError(e.message || 'Sin permisos')), []);
@@ -174,7 +180,7 @@ export default function OperatorLinksPage() {
       });
       // Directorio para el autocompletado del operador
       try {
-        await OperatorLinks.syncDirectory(token, linkRoutes, await Students.list());
+        await OperatorLinks.syncDirectory(token, linkRoutes, withCampus(await Students.list()));
       } catch (err) {
         console.error(err);
         window.alert('El enlace se creó, pero no se pudo cargar el directorio de alumnos. Usa "Actualizar alumnos" en el enlace.');
@@ -204,7 +210,7 @@ export default function OperatorLinksPage() {
     const token = l.token || l.id;
     setSyncing(token);
     try {
-      const n = await OperatorLinks.syncDirectory(token, l.routes || [], await Students.list());
+      const n = await OperatorLinks.syncDirectory(token, l.routes || [], withCampus(await Students.list()));
       window.alert(`Listo: ${n} alumno(s) disponibles para buscar en este enlace.`);
     } catch (err) {
       window.alert(err.message || 'No se pudo actualizar el directorio.');
@@ -459,11 +465,8 @@ export default function OperatorLinksPage() {
                           <p className="font-semibold text-navy-900">{s.name}</p>
                           <span className={`${st.cls} gap-1`}><Icon size={12} /> {st.label}</span>
                         </div>
-                        <p className="text-xs text-navy-400 mt-0.5">
-                          Mat. {s.matricula}
-                          {s.nivel ? ` · ${s.nivel}` : ''}
-                          {s.grado ? ` · ${s.grado}` : ''}
-                        </p>
+                        <StudentRef student={s} className="block text-xs text-navy-500 mt-0.5" />
+                        <p className="text-xs text-navy-400 mt-0.5">Mat. {s.matricula}</p>
                         <p className="text-xs text-navy-600 mt-0.5">
                           <strong>{link?.operatorName || 'Operador'}</strong> · {s.routeName || 'Ruta'} · {serviceLabel(s)}
                         </p>

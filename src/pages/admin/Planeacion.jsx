@@ -10,6 +10,7 @@ import { geocodeAddress, resolveStudentLocation } from '../../firebase/geocoding
 import { buildStudentRow, financePayload, invalidateListReviewPatch, priorityCompare } from './RouteBuilder';
 import { schoolIcon } from '../../utils/mapIcons';
 import PlaneacionOrden from './PlaneacionOrden';
+import StudentRef from '../../components/StudentRef';
 
 /**
  * Planeación (solo admin)
@@ -597,7 +598,7 @@ export default function Planeacion() {
                       <li key={st.id} className="py-1.5 flex items-center gap-2">
                         <input type="checkbox" checked={!!bulkSel[st.id]} onChange={(e) => setBulkSel((p) => ({ ...p, [st.id]: e.target.checked }))} />
                         <span style={{ background: colorOf(eff) }} className="inline-block w-2.5 h-2.5 rounded-full shrink-0" />
-                        <span className={`flex-1 min-w-0 truncate ${moved ? 'font-semibold' : ''}`} title={st.address || ''}>{st.name}</span>
+                        <span className={`flex-1 min-w-0 truncate ${moved ? 'font-semibold' : ''}`} title={st.address || ''}>{st.name}<StudentRef student={st} studentId={st.id} className="block text-[10px] font-normal text-navy-400 truncate" /></span>
                         {!hasLoc && (
                           <button type="button" className="shrink-0 text-amber-700 underline" onClick={() => setPlacingStudent(st.id)}>Ubicar</button>
                         )}

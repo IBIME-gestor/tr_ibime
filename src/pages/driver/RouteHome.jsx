@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import StudentRef from '../../components/StudentRef';
 import { useNavigate } from 'react-router-dom';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -543,6 +544,7 @@ function RouteCard({ route, now, navigate, schoolsById, unitsById, allTrips, ind
                         </span>
                       )}
                     </div>
+                    <StudentRef student={s} studentId={s.id} className="block text-[11px] text-navy-500 truncate" />
                     <p className="text-xs text-navy-400 truncate">
                       {s.matricula}
                       {s.tipoServicio === 'diario' ? ' · Esporádico' : ''}

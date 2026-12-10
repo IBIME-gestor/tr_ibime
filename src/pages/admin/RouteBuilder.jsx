@@ -6,6 +6,7 @@ import { Students, Routes, Schools, Drivers, Units, PricingConcepts, RouteLists,
 import { tallerDatesFor, tallerDayApplies } from '../../firebase/trips';
 import { recordMonth, nextMonthRangeOf } from '../../utils/dates';
 import { syncStudentTaller } from '../../utils/tallerSync';
+import StudentRef from '../../components/StudentRef';
 
 export const SERVICE_OPTIONS = [
   { key: 'completo', label: 'Completo — entrada y salida' },
@@ -1209,7 +1210,7 @@ export default function RouteBuilder() {
           <form onSubmit={(e) => { e.preventDefault(); const found = allStudents.find((s) => String(s.matricula || '').toLowerCase() === matricula.trim().toLowerCase()) || searchResults[0]; if (found) selectLookupStudent(found); else setLookupError('No encontramos ese alumno en el padrón.'); }}>
             <div className="flex gap-2"><input ref={inputRef} value={matricula} onChange={(e) => { setMatricula(e.target.value); setLookupError(''); }} placeholder="Matrícula o nombre…" className="admin-input flex-1"/><button className="btn-admin-primary"><Search size={14}/> Buscar</button></div>
           </form>
-          {searchResults.length > 0 && !lookupStudent && <div className="mt-2 border border-navy-100 rounded-lg overflow-hidden">{searchResults.map((s) => <button type="button" key={s.id} onClick={() => selectLookupStudent(s)} className="w-full text-left px-3 py-2 hover:bg-navy-50 border-b border-navy-100"><b>{s.name}</b><span className="block text-xs text-navy-400">{s.matricula} · {schoolName(s.schoolId)}</span></button>)}</div>}
+          {searchResults.length > 0 && !lookupStudent && <div className="mt-2 border border-navy-100 rounded-lg overflow-hidden">{searchResults.map((s) => <button type="button" key={s.id} onClick={() => selectLookupStudent(s)} className="w-full text-left px-3 py-2 hover:bg-navy-50 border-b border-navy-100"><b>{s.name}</b><StudentRef student={s} className="block text-xs text-navy-500" /><span className="block text-xs text-navy-400">{s.matricula}</span></button>)}</div>}
         </div>
       )}
 
@@ -1247,7 +1248,7 @@ export default function RouteBuilder() {
                   const both = hasBothSameDay(row);
                   return <tr key={row.studentId} className={`${both ? 'bg-signal-yellow/15' : ''}`}>
                     <td className="font-semibold">{i + 1}</td>
-                    <td className="whitespace-nowrap font-medium">{row.name}{both && <span className="badge-amber ml-1">E+S</span>}</td>
+                    <td className="whitespace-nowrap font-medium">{row.name}{both && <span className="badge-amber ml-1">E+S</span>}<StudentRef student={row} studentId={row.studentId} className="block text-[11px] font-normal text-navy-400" /></td>
                     <td className="whitespace-nowrap text-navy-500">{row.matricula}</td>
                     <td className="whitespace-nowrap">{typeLabel(row)}</td>
                     {currentList.dates?.map((date) => {

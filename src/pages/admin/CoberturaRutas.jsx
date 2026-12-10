@@ -6,7 +6,8 @@ import {
   listCoveragesFrom, saveCoverage, removeCoverage, saveCoverageExclusions, coverageId, SHIFT_LABEL,
 } from '../../firebase/coverages';
 import { todayString } from '../../firebase/trips';
-import { loadShiftRosters, levelText } from '../../utils/rosterView';
+import { loadShiftRosters } from '../../utils/rosterView';
+import StudentRef from '../../components/StudentRef';
 
 /**
  * Cobertura de rutas · solo admin
@@ -120,7 +121,8 @@ function CoverageDetail({ cover, route, by, onSaved }) {
                         <span className="w-6 text-[11px] text-navy-400 tabular-nums text-right shrink-0">{i + 1}</span>
                         <span className="min-w-0 flex-1">
                           <span className={`block text-sm truncate ${isOff ? 'line-through text-navy-400' : 'font-medium text-navy-800'}`}>{s.name}</span>
-                          <span className="block text-[11px] text-navy-400 truncate">{[s.matricula, levelText(s)].filter(Boolean).join(' · ')}</span>
+                          <StudentRef student={s} studentId={s.studentId || s.id} />
+                          <span className="block text-[11px] text-navy-400 truncate">{s.matricula}</span>
                         </span>
                         <span className={`inline-flex items-center gap-1.5 text-xs font-semibold shrink-0 ${isOff ? 'text-red-700' : 'text-navy-500'}`}>
                           {isOff && <UserX size={13} />} No irá

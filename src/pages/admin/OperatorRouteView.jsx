@@ -4,6 +4,7 @@ import { Routes, Drivers, Units, Schools } from '../../firebase/services';
 import { getReferenceTrip, getTrip, getTripStopsOnce, todayString } from '../../firebase/trips';
 import { tsMs } from '../../utils/tripOrder';
 import { dayLabel, fmtShortDay } from '../../utils/tripStatus';
+import StudentRef from '../../components/StudentRef';
 
 const fmtClock = (ts) => {
   const ms = tsMs(ts);
@@ -159,7 +160,10 @@ export default function OperatorRouteView() {
                 <div className="divide-y divide-navy-100 mt-3 max-h-[360px] overflow-y-auto rounded-xl border border-navy-100">
                   {todayStops.map((s) => (
                     <div key={s.id} className="px-3 py-2 flex items-center justify-between gap-3">
-                      <p className="text-sm font-medium truncate">{s.name}</p>
+                      <span className="min-w-0 flex-1">
+                        <p className="text-sm font-medium truncate">{s.name}</p>
+                        <StudentRef student={s} studentId={s.studentId || s.id} />
+                      </span>
                       <span className={`shrink-0 text-[11px] font-semibold rounded-full px-2 py-0.5 ${STATUS_CLS[s.status] || STATUS_CLS.pending}`}>
                         {STATUS_LABEL[s.status] || s.status}
                       </span>

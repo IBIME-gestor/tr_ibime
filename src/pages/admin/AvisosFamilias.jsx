@@ -7,6 +7,7 @@ import { PAYMENT_STATUSES } from './Students';
 import { tsMs } from '../../utils/tripOrder';
 import ScheduleField from '../../components/ScheduleField';
 import { emptySchedule, scheduleDate, scheduleError, fmtWhen } from '../../utils/schedule';
+import StudentRef from '../../components/StudentRef';
 
 /**
  * Avisos a familias (solo admin).
@@ -172,7 +173,7 @@ export default function AvisosFamilias() {
                 </div>
                 {found.length > 0 && (
                   <ul className="border border-navy-100 rounded-lg divide-y divide-navy-50 text-xs">
-                    {found.map((s) => <li key={s.id}><button type="button" className="w-full text-left px-2 py-1.5 hover:bg-navy-50" onClick={() => { setPicked((p) => [...p, s.id]); setSearch(''); }}>{s.name} · {s.matricula}</button></li>)}
+                    {found.map((s) => <li key={s.id}><button type="button" className="w-full text-left px-2 py-1.5 hover:bg-navy-50" onClick={() => { setPicked((p) => [...p, s.id]); setSearch(''); }}>{s.name} · {s.matricula}<StudentRef student={s} className="block text-[11px] text-navy-400" /></button></li>)}
                   </ul>
                 )}
                 <div className="flex flex-wrap gap-1.5">

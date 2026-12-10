@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { RefreshCw, UserMinus, AlertTriangle } from 'lucide-react';
 import { Students, Routes, RouteLists } from '../../../firebase/services';
 import { logAudit } from '../../../firebase/audit';
+import StudentRef from '../../../components/StudentRef';
 
 const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
 
@@ -125,7 +126,7 @@ export default function SincronizarOperador() {
           <p className="text-xs text-navy-500">Pasó al agregarlos a una lista de taller. Por eso no salen en el módulo Talleres ni en el viaje del operador de taller.</p>
           {wrongTaller.map((s) => (
             <div key={s.id} className="flex items-center justify-between gap-2 text-sm border-t border-navy-50 pt-2">
-              <span><b>{s.name}</b> <span className="text-navy-400">{s.matricula}</span></span>
+              <span><b>{s.name}</b> <span className="text-navy-400">{s.matricula}</span><StudentRef student={s} studentId={s.id} /></span>
               <button type="button" className="btn-admin-ghost !h-8 !px-3" onClick={() => fixWrongTaller(s)}>Pasar a taller</button>
             </div>
           ))}
@@ -159,7 +160,7 @@ export default function SincronizarOperador() {
                 {stale.map((s) => (
                   <li key={s.id} className="py-2 flex items-center gap-3 text-sm">
                     <input type="checkbox" checked={!!picked[s.id]} onChange={(e) => setPicked((p) => ({ ...p, [s.id]: e.target.checked }))} />
-                    <span><b>{s.name}</b> <span className="text-navy-400">{s.matricula}</span></span>
+                    <span><b>{s.name}</b> <span className="text-navy-400">{s.matricula}</span><StudentRef student={s} studentId={s.id} /></span>
                   </li>
                 ))}
               </ul>

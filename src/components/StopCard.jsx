@@ -1,3 +1,4 @@
+import StudentRef from './StudentRef';
 import { ARRIVAL_WAIT_SECONDS } from '../firebase/trips';
 import { useArrivalCountdown, fmtCountdown } from '../utils/countdown';
 
@@ -70,6 +71,7 @@ export default function StopCard({
             {shownNumber != null ? `${shownNumber}. ` : ''}
             {stop.name}
           </p>
+          <StudentRef student={stop} studentId={stop.studentId} className="block text-xs text-navy-500 truncate" />
           {routeLabel && (
             <span className="inline-block text-[0.65rem] font-semibold uppercase tracking-wide rounded-md bg-navy-800/90 text-white px-1.5 py-0.5 mb-0.5 max-w-full truncate align-middle">
               {routeLabel}

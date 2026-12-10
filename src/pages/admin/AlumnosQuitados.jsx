@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import { Routes } from '../../firebase/services';
 import { listTripRemovals, reviewTripRemoval, restoreRemovedStop } from '../../firebase/trips';
 import { tsMs } from '../../utils/tripOrder';
+import StudentRef from '../../components/StudentRef';
 
 /**
  * Alumnos quitados de la lista (solo admin)
@@ -82,7 +83,7 @@ export default function AlumnosQuitados() {
             {view.map((r) => (
               <tr key={r.id}>
                 <td>{fmtDate(r.removedAt)}<br /><span className="text-[11px] text-navy-400">recorrido del {r.date || '—'}</span></td>
-                <td><b>{r.name}</b><br /><span className="text-[11px] text-navy-400">{r.matricula}</span></td>
+                <td><b>{r.name}</b><StudentRef student={r} studentId={r.studentId} /><span className="text-[11px] text-navy-400">{r.matricula}</span></td>
                 <td>{routeName(r.routeId)}<br /><span className="text-[11px] text-navy-400">{r.shift === 'morning' ? 'Entrada' : r.shift === 'afternoon' ? 'Salida' : '—'}</span></td>
                 <td>{r.removedByName || '—'}<br /><span className="text-[11px] text-navy-400">{ROLE[r.removedByRole] || ''}</span></td>
                 <td>{r.reviewed ? <span className="text-xs text-navy-600">{RES[r.resolution] || 'Revisado'}{r.reviewedByName ? ` · ${r.reviewedByName}` : ''}</span> : <span className="text-xs font-semibold text-amber-700">Por revisar</span>}</td>

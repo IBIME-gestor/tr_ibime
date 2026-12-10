@@ -20,6 +20,7 @@ import {
 import { OperatorPortal } from '../firebase/operatorPortal';
 import LoadingOverlay from '../components/LoadingOverlay';
 import { cascadeStyle } from '../utils/cascade';
+import StudentRef from '../components/StudentRef';
 
 const DAYS = [
   { value: 1, short: 'L', name: 'Lunes' },
@@ -513,11 +514,8 @@ export default function OperatorPortalPage() {
                     >
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold text-navy-900 truncate">{st.name}</p>
-                        <p className="text-xs text-navy-400 truncate">
-                          Mat. {st.matricula}
-                          {st.nivel ? ` · ${st.nivel}` : ''}
-                          {st.grado ? ` · ${st.grado}` : ''}
-                        </p>
+                        <StudentRef student={st} lookup={false} className="block text-xs text-navy-500 truncate" />
+                        <p className="text-xs text-navy-400 truncate">Mat. {st.matricula}</p>
                       </div>
                       {taken ? (
                         <span className={STATUS[taken.status]?.cls || 'badge'}>Ya en tu lista</span>
@@ -787,9 +785,13 @@ export default function OperatorPortalPage() {
                         <Icon size={12} /> {st.label}
                       </span>
                     </div>
+                    <StudentRef
+                      student={{ ...s, campus: routes.find((r) => r.id === s.routeId)?.schoolName || '' }}
+                      lookup={false}
+                      className="block text-xs text-navy-500 mt-0.5"
+                    />
                     <p className="text-xs text-navy-400 mt-0.5">
                       Mat. {s.matricula}
-                      {s.grado ? ` · ${s.grado}` : ''}
                       {s.routeName ? ` · ${s.routeName}` : ''}
                     </p>
                     <p className="text-xs text-navy-600 mt-0.5">{serviceLabel(s)}</p>

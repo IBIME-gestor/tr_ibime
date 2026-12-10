@@ -13,6 +13,7 @@ import LoadingOverlay from '../../components/LoadingOverlay';
 import { cascadeStyle } from '../../utils/cascade';
 import { routeColorClasses } from '../../utils/routeColor';
 import { fmtDateTime24, fmtTimestamp24, fmtDateOnly, daysOverdue, monthBounds } from '../../utils/dates';
+import StudentRef from '../../components/StudentRef';
 
 const METHODS = { efectivo: 'Efectivo', transferencia: 'Transferencia', tarjeta: 'Tarjeta', lista: 'Pago desde lista' };
 
@@ -508,6 +509,7 @@ export default function Cashier() {
                 <div key={s.id} className="py-2 flex flex-wrap items-center gap-2">
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-navy-800">{s.name}</p>
+                    <StudentRef student={s} />
                     <p className="text-xs text-stop">{dias} días de atraso · ${s.billingAmount}</p>
                   </div>
                   {wa && (
@@ -564,6 +566,7 @@ export default function Cashier() {
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-navy-800 truncate">{s.name}</p>
+                      <StudentRef student={s} />
                       <p className="text-xs text-navy-400">
                         {s.matricula}
                         {s.routeId && rc && (

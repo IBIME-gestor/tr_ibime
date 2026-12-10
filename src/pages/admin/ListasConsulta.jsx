@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import { CometaBank, Drivers, FinanceRecords, RouteLists, Routes, Students } from '../../firebase/services';
 import { listTripsBetween } from '../../firebase/trips';
 import { recordMonth } from '../../utils/dates';
+import StudentRef from '../../components/StudentRef';
 
 const currentMonth = () => {
   const d = new Date();
@@ -631,7 +632,7 @@ export default function ListasConsulta() {
                       const histOpen = histPanel?.listId === item.id && histPanel?.studentId === row.studentId;
                       return <Fragment key={key}>
                         <tr className={row.paid ? 'bg-green-50/60' : paidDates.length ? 'bg-amber-50/60' : ''}>
-                          <td>{index + 1}</td><td>{row.name || '—'} <button type="button" onClick={() => openHistory(item, row)} title="Ver historial de pagos de este alumno" className={`ml-1 align-middle rounded border px-1 py-0.5 ${histOpen ? 'border-navy-500 bg-navy-50 text-navy-800' : 'border-navy-200 text-navy-500 hover:text-navy-800'}`}><History size={12} /></button></td><td>{row.matricula || '—'}</td><td>{serviceLabel(row)}</td>
+                          <td>{index + 1}</td><td>{row.name || '—'}<StudentRef student={row} studentId={row.studentId} /> <button type="button" onClick={() => openHistory(item, row)} title="Ver historial de pagos de este alumno" className={`ml-1 align-middle rounded border px-1 py-0.5 ${histOpen ? 'border-navy-500 bg-navy-50 text-navy-800' : 'border-navy-200 text-navy-500 hover:text-navy-800'}`}><History size={12} /></button></td><td>{row.matricula || '—'}</td><td>{serviceLabel(row)}</td>
                           <td>{row.daysCount ?? Object.values(row.days || {}).filter((d) => d.entrada || d.salida).length}</td>
                           <td className="text-right">{money(row.estimatedAmount)}{isDiario && paidDates.length > 0 && <span className="block text-[10px] text-navy-500">Pagado {money(paidAmountOf(row))} · Falta {money(pending)}</span>}</td>
                           <td className="text-center whitespace-nowrap">

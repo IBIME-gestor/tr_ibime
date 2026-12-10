@@ -39,6 +39,7 @@ function persistStudents() {
     const rows = studentsCache.rows.map((s) => ({
       id: s.id, name: s.name, matricula: s.matricula, apellido: s.apellido, lastName: s.lastName,
       apellidos: s.apellidos, routeId: s.routeId, schoolId: s.schoolId, nivel: s.nivel, grado: s.grado,
+      grupoEsp: s.grupoEsp, grupo: s.grupo,
       tipoServicio: s.tipoServicio, medioServicio: s.medioServicio, diasSemana: s.diasSemana,
       diasFijos: s.diasFijos, fechasEventuales: s.fechasEventuales,
     }));
@@ -56,6 +57,20 @@ async function refreshStudentsCache() {
   studentsCache.rows = await listAll('students', [orderBy('name')]);
   studentsCache.at = Date.now();
   persistStudents();
+}
+
+// Nombre del campus (plantel) por id: para mostrar «Campus · Nivel · Grado · Grupo» en listas y búsquedas.
+const schoolNamesCache = { map: null, at: 0 };
+async function ensureSchoolNames() {
+  if (schoolNamesCache.map && Date.now() - schoolNamesCache.at < 10 * 60 * 1000) return schoolNamesCache.map;
+  try {
+    const rows = await listAll('schools', [orderBy('name')]);
+    schoolNamesCache.map = new Map(rows.map((x) => [x.id, x.name || '']));
+    schoolNamesCache.at = Date.now();
+  } catch {
+    schoolNamesCache.map = schoolNamesCache.map || new Map();
+  }
+  return schoolNamesCache.map;
 }
 
 function chunk(arr, size) {
@@ -339,7 +354,28 @@ export const Students = {
       await refreshStudentsCache();
       results = searchStudents(studentsCache.rows, queryText, limit);
     }
-    return results;
+    // Campus de cada resultado (referencia visual en la lista de coincidencias).
+    const names = await ensureSchoolNames();
+    return results.map((r) => ({ ...r, campus: names.get(r.schoolId) || r.campus || '' }));
+  },
+
+  /**
+   * Índice ligero para mostrar «Campus · Nivel · Grado · Grupo» bajo el nombre del alumno
+   * en cualquier lista: { byId, byMatricula } con los datos escolares de cada alumno.
+   */
+  async refIndex() {
+    const now = Date.now();
+    if (!studentsCache.rows) loadPersistedStudents();
+    if (!studentsCache.rows || now - studentsCache.at > STUDENTS_CACHE_MS) await refreshStudentsCache();
+    const names = await ensureSchoolNames();
+    const byId = new Map();
+    const byMatricula = new Map();
+    studentsCache.rows.forEach((s) => {
+      const ref = { campus: names.get(s.schoolId) || '', nivel: s.nivel || '', grado: s.grado || '', grupoEsp: s.grupoEsp || '', grupo: s.grupo || '' };
+      byId.set(s.id, ref);
+      if (s.matricula) byMatricula.set(String(s.matricula).trim(), ref);
+    });
+    return { byId, byMatricula };
   },
 
   /** Descarta la lista guardada de `search` (p. ej. tras dar de alta o editar alumnos). */

@@ -3,6 +3,7 @@ import { Download, RefreshCw, Plus } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { RouteLists, Routes } from '../../firebase/services';
 import { listTripsByRouteBetween, getTripStopsOnce } from '../../firebase/trips';
+import StudentRef from '../../components/StudentRef';
 
 /* ------------------------------------------------------------------ */
 /*  Asistencia vs lista del mes                                        */
@@ -204,7 +205,7 @@ export default function ListasAsistencia() {
                 <tbody>
                   {shownRows.map(({ row, cells, req, ok, absent, none, pct }) => (
                     <tr key={row.studentId}>
-                      <td className="pl-4 sticky left-0 bg-white font-medium">{row.name}<span className="block text-[10px] font-mono text-navy-400">{row.matricula}</span></td>
+                      <td className="pl-4 sticky left-0 bg-white font-medium">{row.name}<StudentRef student={row} studentId={row.studentId} className="block text-[10px] font-normal text-navy-400" /><span className="block text-[10px] font-mono text-navy-400">{row.matricula}</span></td>
                       <td className="text-right">{req}</td><td className="text-right text-go font-semibold">{ok}</td>
                       <td className="text-right text-stop">{absent || ''}</td><td className="text-right text-signal-amber">{none || ''}</td>
                       <td className={`text-right font-semibold ${pct != null && pct < 80 ? 'text-stop' : ''}`}>{pct != null ? `${pct.toFixed(0)}%` : '—'}</td>

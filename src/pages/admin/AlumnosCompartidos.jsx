@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shuffle, RefreshCw, AlertTriangle, CheckCircle2, Search } from 'lucide-react';
 import { CometaBank, RouteLists, Routes } from '../../firebase/services';
+import StudentRef from '../../components/StudentRef';
 
 /**
  * Listas / Alumnos en varias rutas
@@ -153,6 +154,7 @@ export default function AlumnosCompartidos() {
                 <div className="px-4 py-3 border-b border-navy-100 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="font-semibold text-navy-800">{s.name || '—'} <span className="font-normal text-navy-500">({s.matricula || 'sin matrícula'})</span></p>
+                    <StudentRef student={s} studentId={s.studentId} className="block text-xs text-navy-500" />
                     <p className="text-xs text-navy-500">{s.entries.length} listas · {new Set(s.entries.map((e) => e.list.routeId)).size} rutas</p>
                   </div>
                   <p className="text-xs text-navy-600 text-right">
