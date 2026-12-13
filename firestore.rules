@@ -125,6 +125,25 @@ service cloud.firestore {
       allow create: if isAdmin() && request.resource.data.ownerUid == request.auth.uid;
     }
 
+    // Evento con traslado de personal (ida y vuelta, con pase de lista).
+    // El admin lo gestiona todo; el operador asignado lee el evento y el personal,
+    // y escribe solo SUS tramos (unidad, km y pase de lista).
+    match /eventTrips/{id} {
+      allow read: if isAdmin() || (isDriver() && myStaffId() in resource.data.operatorIds);
+      allow write: if isAdmin();
+    }
+    match /eventPassengers/{id} {
+      allow read: if isAdmin() || isDriver();
+      allow write: if isAdmin();
+    }
+    match /eventLegs/{id} {
+      allow read: if isAdmin() || (isDriver() && resource.data.operatorId == myStaffId());
+      allow create: if isAdmin() || (isDriver() && request.resource.data.operatorId == myStaffId());
+      allow update: if isAdmin() || (isDriver() && resource.data.operatorId == myStaffId() &&
+        request.resource.data.operatorId == myStaffId());
+      allow delete: if isAdmin();
+    }
+
     match /specialTrips/{id} {
       allow read: if isAdmin() || (isDriver() && resource.data.operatorId == myStaffId());
       allow create, delete: if isAdmin();
