@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
+import { EventTrips } from '../../firebase/eventTrips';
 import { Home, History, ListChecks, Bus, Bell, ClipboardCheck, CalendarCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import useNotices from '../../hooks/useNotices';
@@ -13,6 +15,24 @@ export default function DriverLayout() {
   const location = useLocation();
   const { pending, ack } = useNotices();
   const { actionable: tasksPending } = useMyTasks(profile);
+
+  // Al entrar: si el operador tiene evento HOY, abre esa pantalla; si no, se queda en Inicio.
+  // Solo una vez por sesión, para poder volver a Inicio con el menú.
+  useEffect(() => {
+    if (profile?.role !== 'driver' || !profile?.staffId || location.pathname !== '/chofer') return;
+    let seen = false;
+    try { seen = sessionStorage.getItem('eventoRedirect') === profile.staffId; } catch { /* sin storage */ }
+    if (seen) return;
+    const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    const today = d.toISOString().slice(0, 10);
+    EventTrips.listByOperator(profile.staffId)
+      .then((rows) => {
+        try { sessionStorage.setItem('eventoRedirect', profile.staffId); } catch { /* sin storage */ }
+        if (rows.some((e) => e.date === today)) navigate('/chofer/evento', { replace: true });
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.role, profile?.staffId]);
 
   return (
     <div className="min-h-screen bg-paper flex flex-col">
