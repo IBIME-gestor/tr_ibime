@@ -78,6 +78,7 @@ const groups = [
       { to: '/admin/planeacion', label: 'Planeación en mapa', icon: MapIcon, roles: A },
       { to: '/admin/talleres', label: 'Talleres (17:30)', icon: MapIcon, roles: A },
       { to: '/admin/viajes-especiales', label: 'Viajes especiales', icon: MapIcon, roles: A },
+      { to: '/admin/evento-traslado', label: 'Evento: ida y vuelta', icon: CheckSquare, roles: A },
       { to: '/admin/calendario', label: 'Calendario escolar', icon: CalendarX2, roles: A },
       { to: '/admin/cobertura', label: 'Cobertura de rutas', icon: Repeat, roles: A },
     ],

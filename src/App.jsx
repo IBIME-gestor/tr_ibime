@@ -32,6 +32,8 @@ import CoberturaRutas from './pages/admin/CoberturaRutas';
 import HistorialUnidad from './pages/admin/HistorialUnidad';
 import AgendaAdmin from './pages/admin/Agenda';
 import DriverSpecialTrips from './pages/driver/SpecialTrips';
+import EventoTrasladoAdmin from './pages/admin/EventoTraslado';
+import DriverEventoTraslado from './pages/driver/EventoTraslado';
 import DriverNotices from './pages/driver/Notices';
 import AvisosAdmin from './pages/admin/Avisos';
 import AvisosFamilias from './pages/admin/AvisosFamilias';
@@ -111,6 +113,7 @@ export default function App() {
         <Route path="planeacion" element={<Planeacion />} />
         <Route path="recorrido-real" element={<RecorridoReal />} />
         <Route path="viajes-especiales" element={<SpecialTripsAdmin />} />
+        <Route path="evento-traslado" element={<EventoTrasladoAdmin />} />
         <Route path="talleres" element={<Talleres />} />
         <Route path="calendario" element={<CalendarioEscolar />} />
         <Route path="cobertura" element={<CoberturaRutas />} />
@@ -147,6 +150,7 @@ export default function App() {
         <Route path="resumen/:tripId" element={<TripSummary />} />
         <Route path="historial" element={<TripHistory />} />
         <Route path="viajes-especiales" element={<DriverSpecialTrips />} />
+        <Route path="evento" element={<DriverEventoTraslado />} />
         <Route path="avisos" element={<DriverNotices />} />
         <Route path="tareas" element={<MyTasks />} />
         <Route path="lista" element={<MyList />} />
